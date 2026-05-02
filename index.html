@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Hanami Tool</title>
+<style>
+body {
+    background: #0a0a0a;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+.box {
+    margin: 20px auto;
+    padding: 20px;
+    background: #111;
+    width: 300px;
+    border-radius: 10px;
+}
+input, button {
+    width: 90%;
+    margin: 5px;
+    padding: 10px;
+    border: none;
+}
+button {
+    background: #00ffcc;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Hanami API Tool</h2>
+
+<div class="box">
+    <input id="token" placeholder="Nhập TOKEN">
+    <button onclick="saveToken()">Lưu Token</button>
+</div>
+
+<div class="box">
+    <button onclick="getCoin()">Check Coin</button>
+    <p id="coin"></p>
+</div>
+
+<div class="box">
+    <button onclick="getUser()">User Info</button>
+    <pre id="user"></pre>
+</div>
+
+<div class="box">
+    <button onclick="getLinks()">Get Links</button>
+    <pre id="links"></pre>
+</div>
+
+<div class="box">
+    <input id="type" placeholder="Type Link">
+    <button onclick="genLink()">Generate Link</button>
+    <pre id="gen"></pre>
+</div>
+
+<script>
+const API = "https://api.hoang.cloud/v2/";
+
+function getToken(){
+    return localStorage.getItem("token");
+}
+
+function saveToken(){
+    const t = document.getElementById("token").value;
+    localStorage.setItem("token", t);
+    alert("Saved!");
+}
+
+async function post(url, data){
+    const res = await fetch(API + url, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+    return res.json();
+}
+
+async function getCoin(){
+    const data = await post("check_hcoin", {token: getToken()});
+    document.getElementById("coin").innerText = JSON.stringify(data);
+}
+
+async function getUser(){
+    const data = await post("user_info", {token: getToken()});
+    document.getElementById("user").innerText = JSON.stringify(data, null, 2);
+}
+
+async function getLinks(){
+    const data = await post("get_all_link", {token: getToken()});
+    document.getElementById("links").innerText = JSON.stringify(data, null, 2);
+}
+
+async function genLink(){
+    const type = document.getElementById("type").value;
+    const data = await post("generate_link", {
+        token: getToken(),
+        type_codemail: type
+    });
+    document.getElementById("gen").innerText = JSON.stringify(data, null, 2);
+}
+</script>
+
+</body>
+</html>
